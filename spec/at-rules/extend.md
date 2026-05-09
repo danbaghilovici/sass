@@ -14,6 +14,7 @@ many interacting layers and a lot of intricate case analysis.
   * [The `extend()` Function](#the-extend-function)
 * [Semantics](#semantics)
   * [Executing an `@extend` Rule](#executing-an-extend-rule)
+  * [Media Query Duplication](#media-query-duplication)
   * [Resolving a Module's Extensions](#resolving-a-modules-extensions)
   * [Extending a Selector](#extending-a-selector)
   * [Extending a Simple Selector](#extending-a-simple-selector)
@@ -63,6 +64,8 @@ An *extension* is a collection of various properties.
 
 * The *extender*, a [selector list].
 * The *target*, a [simple selector].
+* Whether it is *optional*.
+* Whether it allows *media duplication*.
 
 ### Extendee
 
@@ -116,8 +119,13 @@ To execute an `@extend` rule `rule`:
 
 * If `target` contains any parent selectors, throw an error.
 
+* Let `optional` be whether `rule` has a `!optional` flag.
+
+* Let `duplicate` be whether `rule` has a `!duplicate` flag.
+
 * Let `extension` be an [extension](#extension) whose extender is the current
-  style rule's selector and whose target is `target`.
+  style rule's selector and whose target is `target`, with optionality
+  `optional` and media-duplication flag `duplicate`.
 
 * Add `extension` to [the current module]'s extensions.
 
@@ -126,6 +134,22 @@ To execute an `@extend` rule `rule`:
 > Note that this adds the extension to the module being evaluated, not the
 > module in which the `@extend` lexically appears. This means that `@extend`s
 > are effectively dynamically scoped, not lexically scoped.
+
+### Media Query Duplication
+
+When extending across media-query contexts:
+
+* If an extension doesn't have `!duplicate`, and applying it would require
+  crossing media-query contexts, throw an error.
+
+* If an extension has `!duplicate`, implementations must apply it in duplicated
+  media contexts formed by intersecting the extension's media context with the
+  extendee's media context.
+
+* If that intersection is empty, the extension doesn't apply for that path.
+
+* If that intersection is not representable in CSS media syntax, throw an
+  error.
 
 ### Resolving a Module's Extensions
 
